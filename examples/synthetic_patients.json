@@ -1,0 +1,41 @@
+[
+  {
+    "case_id": "SYNTH-001",
+    "synthetic_notice": "100% synthetic demonstration record — not a real patient.",
+    "scenario": "Cross-border chronic HIV follow-up",
+    "origin_clinic": { "name": "Community Reference Clinic (Synthetic Demo)", "country": "VE" },
+    "patient": { "identifier": "OPENIPS-SYNTH-001", "family_name": "Rojas (Synthetic)", "given_names": ["Camila"], "gender": "female", "birth_date": "1991-04-18", "language": "es" },
+    "conditions": [{ "system": "http://snomed.info/sct", "code": "86406008", "display": "Human immunodeficiency virus infection", "clinical_status": "active", "verification_status": "confirmed", "onset_date": "2021-06-15" }],
+    "medications": [{ "system": "http://www.whocc.no/atc", "code": "J05AR27", "display": "Tenofovir disoproxil, lamivudine and dolutegravir (external public supply)", "status": "active", "effective_start": "2021-07-01", "dosage_text": "1 tablet orally once daily" }],
+    "allergies": [{ "system": "http://snomed.info/sct", "code": "764146007", "display": "Penicillin" }],
+    "labs": [
+      { "loinc": "20447-9", "display": "HIV 1 RNA (viral load) by NAA", "date": "2026-10-12", "value_quantity": { "value": 20, "unit": "copies/mL", "ucum": "{copies}/mL" }, "interpretation": "Undetectable (<20 copies/mL) — U=U" },
+      { "loinc": "24467-3", "display": "CD3+CD4+ cells in Blood", "date": "2026-10-12", "value_quantity": { "value": 640, "unit": "cells/uL", "ucum": "/uL" }, "interpretation": "Stable immune reconstitution" }
+    ]
+  },
+  {
+    "case_id": "SYNTH-002",
+    "synthetic_notice": "100% synthetic demonstration record — not a real patient.",
+    "scenario": "Riverine / remote indigenous community brigade — molecular TB screening",
+    "origin_clinic": { "name": "Fluvial Mobile Health Brigade (Synthetic Demo)", "country": "VE" },
+    "patient": { "identifier": "OPENIPS-SYNTH-002", "family_name": "Medina (Synthetic)", "given_names": ["Jose"], "gender": "male", "birth_date": "1984-11-03", "language": "es" },
+    "conditions": [{ "system": "http://snomed.info/sct", "code": "154283005", "display": "Pulmonary tuberculosis", "clinical_status": "active", "verification_status": "confirmed", "onset_date": "2026-09-20" }],
+    "medications": [{ "system": "http://www.whocc.no/atc", "code": "J04AM06", "display": "Rifampicin, pyrazinamide, ethambutol and isoniazid", "status": "active", "effective_start": "2026-09-25", "dosage_text": "Intensive phase daily DOT" }],
+    "allergies": [],
+    "labs": [{ "loinc": "89371-9", "display": "Mycobacterium tuberculosis complex DNA by NAA", "date": "2026-09-20", "value_string": "Detected; Rifampicin resistance not detected" }]
+  },
+  {
+    "case_id": "SYNTH-003",
+    "synthetic_notice": "100% synthetic demonstration record — not a real patient.",
+    "scenario": "Preventive PrEP continuity across clinics without internet",
+    "origin_clinic": { "name": "Community Preventive Health Unit (Synthetic Demo)", "country": "VE" },
+    "patient": { "identifier": "OPENIPS-SYNTH-003", "family_name": "Herrera (Synthetic)", "given_names": ["Mateo"], "gender": "male", "birth_date": "1998-02-11", "language": "es" },
+    "conditions": [{ "system": "http://snomed.info/sct", "code": "171121004", "display": "HIV pre-exposure prophylaxis follow-up", "clinical_status": "active", "verification_status": "confirmed", "onset_date": "2025-03-10" }],
+    "medications": [{ "system": "http://www.whocc.no/atc", "code": "J05AR03", "display": "Tenofovir disoproxil and emtricitabine (PrEP)", "status": "active", "effective_start": "2025-03-10", "dosage_text": "1 tablet orally once daily" }],
+    "allergies": [],
+    "labs": [
+      { "loinc": "75622-1", "display": "HIV 1 and 2 screening test", "date": "2026-11-05", "value_string": "Non-reactive (4th generation rapid test)" },
+      { "loinc": "2160-0", "display": "Creatinine in Serum or Plasma", "date": "2026-11-05", "value_quantity": { "value": 0.92, "unit": "mg/dL", "ucum": "mg/dL" }, "interpretation": "Normal renal function for ongoing PrEP" }
+    ]
+  }
+]

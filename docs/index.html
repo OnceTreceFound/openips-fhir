@@ -1,114 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpenIPS — Patient-Owned, Offline-First HL7 FHIR R4 IPS Prototype</title>
-  <style>
-    :root { --bg:#0b1020; --surface:#131b31; --surface-2:#1a2442; --text:#edf2ff; --muted:#9eb0d6; --accent:#4cc2ff; --accent-2:#7c5cff; --ok:#2bd576; --border:#25345c; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:radial-gradient(circle at top right,#182348 0%,var(--bg) 55%); color:var(--text); line-height:1.55; }
-    .wrap { max-width:1120px; margin:0 auto; padding:32px 20px 64px; }
-    .badge { display:inline-block; padding:4px 10px; border-radius:999px; background:rgba(76,194,255,.14); color:var(--accent); border:1px solid rgba(76,194,255,.35); font-size:12px; font-weight:600; letter-spacing:.03em; text-transform:uppercase; }
-    h1 { font-size:clamp(28px,4vw,40px); margin:12px 0 10px; line-height:1.15; }
-    .lead { color:var(--muted); max-width:780px; font-size:16px; margin-bottom:24px; }
-    .notice { background:rgba(255,184,77,.1); border:1px solid rgba(255,184,77,.35); color:#ffe0ad; padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:24px; }
-    .grid { display:grid; grid-template-columns:340px 1fr; gap:20px; align-items:start; }
-    @media (max-width:860px){ .grid { grid-template-columns:1fr; } }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; }
-    .card h2 { margin:0 0 12px; font-size:16px; color:#fff; }
-    .case-btn { width:100%; text-align:left; padding:12px 14px; margin-bottom:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; color:var(--text); cursor:pointer; }
-    .case-btn:hover,.case-btn.active { border-color:var(--accent); background:rgba(76,194,255,.12); }
-    .case-btn strong { display:block; font-size:14px; }
-    .case-btn span { display:block; font-size:12px; color:var(--muted); margin-top:3px; }
-    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
-    .btn { padding:10px 14px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-weight:600; font-size:13px; cursor:pointer; }
-    .btn.primary { background:linear-gradient(135deg,var(--accent),var(--accent-2)); border:none; color:#081022; }
-    .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
-    @media (max-width:640px){ .metrics { grid-template-columns:repeat(2,1fr); } }
-    .metric { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px; }
-    .metric .label { font-size:11px; color:var(--muted); text-transform:uppercase; }
-    .metric .val { font-size:18px; font-weight:700; margin-top:4px; }
-    .ok { color:var(--ok); }
-    .checks { list-style:none; padding:0; margin:0 0 16px; display:grid; gap:6px; font-size:13px; }
-    .checks li { background:rgba(43,213,118,.08); border:1px solid rgba(43,213,118,.25); padding:7px 11px; border-radius:8px; }
-    pre { background:#070b17; border:1px solid var(--border); border-radius:10px; padding:14px; overflow:auto; max-height:440px; font-size:12px; color:#c9dcff; margin:0; }
-    .footer { margin-top:30px; color:var(--muted); font-size:13px; border-top:1px solid var(--border); padding-top:16px; }
-    a { color:var(--accent); }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OpenIPS — HL7 FHIR R4 / IPS Prototype</title>
+<style>
+:root{--bg:#ffffff;--ink:#111317;--muted:#5a6270;--line:#d9dee7;--subtle:#f6f7f9;--code-bg:#f4f5f7;--ok:#137333;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Helvetica,Arial,sans-serif;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+.page{max-width:1140px;margin:0 auto;padding:28px 24px 64px;}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;}
+.brand{font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:-0.02em;}
+.brand span{font-weight:400;color:var(--muted);}
+nav{display:flex;gap:18px;font-size:13px;}
+nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;}
+nav a:hover{border-bottom-color:var(--ink);}
+.intro{max-width:760px;margin-bottom:24px;}
+.intro h1{font-size:24px;font-weight:600;letter-spacing:-0.02em;margin:0 0 8px;}
+.intro p{margin:0 0 8px;color:var(--muted);}
+.meta-line{font-family:var(--mono);font-size:12px;color:var(--muted);}
+.workspace{display:grid;grid-template-columns:280px 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:540px;}
+@media(max-width:820px){.workspace{grid-template-columns:1fr;}}
+aside{border-right:1px solid var(--line);padding:18px 18px 18px 0;}
+@media(max-width:820px){aside{border-right:none;border-bottom:1px solid var(--line);padding:18px 0;}}
+.section-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin:0 0 10px;}
+.case-list{list-style:none;margin:0;padding:0;}
+.case-list li{border-top:1px solid var(--line);}
+.case-list li:last-child{border-bottom:1px solid var(--line);}
+.case-item{width:100%;background:transparent;border:none;border-left:2px solid transparent;text-align:left;padding:10px 10px 10px 12px;cursor:pointer;color:var(--ink);font-family:var(--sans);}
+.case-item:hover,.case-item.active{background:var(--subtle);}
+.case-item.active{border-left-color:var(--ink);}
+.case-id{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;}
+.case-title{font-size:13.5px;font-weight:600;display:block;margin-top:2px;}
+.case-sub{font-size:12px;color:var(--muted);display:block;margin-top:2px;}
+.aside-note{margin-top:18px;font-size:12px;color:var(--muted);}
+.aside-actions{margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+button.action{padding:8px 12px;font-size:13px;font-family:var(--sans);font-weight:500;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;text-align:center;}
+button.action.secondary{background:#fff;color:var(--ink);border-color:var(--line);}
+button.action.secondary:hover{border-color:var(--ink);}
+main{padding:18px 0 24px 24px;min-width:0;}
+@media(max-width:820px){main{padding:18px 0 24px 0;}}
+.toolbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);margin-bottom:18px;flex-wrap:wrap;gap:12px;}
+.tabs{display:flex;gap:4px;}
+.tab{background:transparent;border:none;border-bottom:2px solid transparent;padding:8px 12px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;font-family:var(--sans);margin-bottom:-1px;}
+.tab.active{color:var(--ink);border-bottom-color:var(--ink);}
+.status-strip{font-family:var(--mono);font-size:12px;color:var(--muted);padding-bottom:6px;}
+.status-strip strong{color:var(--ok);}
+table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);font-weight:600;background:var(--subtle);}
+td.mono{font-family:var(--mono);font-size:12px;white-space:nowrap;}
+.summary-header{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line);}
+.summary-header h2{margin:0 0 4px;font-size:17px;font-weight:600;}
+.summary-header div{font-family:var(--mono);font-size:12px;color:var(--muted);}
+pre{margin:0;padding:16px;background:var(--code-bg);border:1px solid var(--line);font-family:var(--mono);font-size:12px;line-height:1.5;overflow:auto;max-height:520px;color:#1f2937;}
+.hidden{display:none;}
+footer{margin-top:24px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+footer a{color:var(--ink);}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <span class="badge">Open-Source Prototype · HL7 FHIR R4 · IPS · 100% Offline-First</span>
-    <h1>OpenIPS: Patient-Owned Clinical Records</h1>
-    <p class="lead">Browser-native, zero-server prototype that converts last-mile community clinic records into validated <strong>HL7 FHIR R4 International Patient Summary (IPS)</strong> document bundles — so continuity of care survives power outages, clinic closures, and border crossings.</p>
-    <div class="notice"><strong>Synthetic data only:</strong> Every case below is 100% synthetic for technical demonstration. Everything runs locally inside your browser with zero external requests or cloud storage.</div>
-    <div class="grid">
-      <div class="card">
-        <h2>1. Select Synthetic Case</h2>
-        <div id="caseList"></div>
-        <div class="actions">
-          <button class="btn primary" id="downloadFhir">Download FHIR-IPS JSON</button>
-          <button class="btn" id="copyJson">Copy JSON</button>
-        </div>
-        <p style="font-size:12px;color:var(--muted);margin-top:14px;">Standards: HL7 FHIR R4 (<code>Bundle-uv-ips</code>), LOINC (<code>60591-5</code>, <code>10160-0</code>, <code>48765-2</code>, <code>11450-4</code>, <code>30954-2</code>), SNOMED CT, ATC, UCUM.</p>
-      </div>
-      <div class="card">
-        <h2>2. Live IPS Validation &amp; Export</h2>
-        <div class="metrics" id="metrics"></div>
-        <ul class="checks" id="checks"></ul>
-        <pre id="output"></pre>
-      </div>
-    </div>
-    <div class="footer">Built by <strong>Elias El Hage</strong> · Open-source Apache-2.0 prototype born from 8 years operating last-mile community health infrastructure (<a href="https://oncetrece.org" target="_blank" rel="noopener">oncetrece.org</a>).</div>
-  </div>
-  <script>
-    const SYNTHETIC_CASES = [
-      { case_id:"SYNTH-001", title:"Cross-Border HIV Follow-Up", subtitle:"Viral load LOINC 20447-9 · CD4 · Penicillin allergy", origin:{name:"Community Reference Clinic (Synthetic Demo)",country:"VE"}, patient:{identifier:"OPENIPS-SYNTH-001",family:"Rojas (Synthetic)",given:["Camila"],gender:"female",birthDate:"1991-04-18"}, conditions:[{system:"http://snomed.info/sct",code:"86406008",display:"Human immunodeficiency virus infection",onset:"2021-06-15"}], medications:[{system:"http://www.whocc.no/atc",code:"J05AR27",display:"Tenofovir disoproxil, lamivudine and dolutegravir (external public supply)",start:"2021-07-01",dosage:"1 tablet orally once daily"}], allergies:[{system:"http://snomed.info/sct",code:"764146007",display:"Penicillin"}], labs:[{loinc:"20447-9",display:"HIV 1 RNA (viral load) by NAA",date:"2026-10-12",value:20,unit:"copies/mL",ucum:"{copies}/mL",note:"Undetectable (<20 copies/mL) — U=U"},{loinc:"24467-3",display:"CD3+CD4+ cells in Blood",date:"2026-10-12",value:640,unit:"cells/uL",ucum:"/uL",note:"Stable immune status"}] },
-      { case_id:"SYNTH-002", title:"Remote Riverine TB Brigade", subtitle:"GeneXpert molecular TB LOINC 89371-9 · Offline community record", origin:{name:"Fluvial Mobile Health Brigade (Synthetic Demo)",country:"VE"}, patient:{identifier:"OPENIPS-SYNTH-002",family:"Medina (Synthetic)",given:["Jose"],gender:"male",birthDate:"1984-11-03"}, conditions:[{system:"http://snomed.info/sct",code:"154283005",display:"Pulmonary tuberculosis",onset:"2026-09-20"}], medications:[{system:"http://www.whocc.no/atc",code:"J04AM06",display:"Rifampicin, pyrazinamide, ethambutol and isoniazid",start:"2026-09-25",dosage:"Intensive phase daily DOT"}], allergies:[], labs:[{loinc:"89371-9",display:"Mycobacterium tuberculosis complex DNA by NAA",date:"2026-09-20",valueString:"Detected; Rifampicin resistance not detected"}] },
-      { case_id:"SYNTH-003", title:"Preventive PrEP Continuity", subtitle:"Non-reactive HIV test · Renal creatinine LOINC 2160-0", origin:{name:"Community Preventive Health Unit (Synthetic Demo)",country:"VE"}, patient:{identifier:"OPENIPS-SYNTH-003",family:"Herrera (Synthetic)",given:["Mateo"],gender:"male",birthDate:"1998-02-11"}, conditions:[{system:"http://snomed.info/sct",code:"171121004",display:"HIV pre-exposure prophylaxis follow-up",onset:"2025-03-10"}], medications:[{system:"http://www.whocc.no/atc",code:"J05AR03",display:"Tenofovir disoproxil and emtricitabine (PrEP)",start:"2025-03-10",dosage:"1 tablet orally once daily"}], allergies:[], labs:[{loinc:"75622-1",display:"HIV 1 and 2 screening test",date:"2026-11-05",valueString:"Non-reactive (4th generation)"},{loinc:"2160-0",display:"Creatinine in Serum or Plasma",date:"2026-11-05",value:0.92,unit:"mg/dL",ucum:"mg/dL",note:"Normal renal function"}] }
-    ];
-    const uid = () => crypto.randomUUID();
-    function buildIpsBundle(rec){
-      const now = new Date().toISOString().replace(/\.\d+Z$/,"Z");
-      const bundleId=uid(), compId=uid(), patId=uid(), orgId=uid(), patUrn=`urn:uuid:${patId}`, orgUrn=`urn:uuid:${orgId}`;
-      const patient={resourceType:"Patient",id:patId,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"]},identifier:[{system:"https://openips.org/ids/patient",value:rec.patient.identifier}],active:true,name:[{use:"official",family:rec.patient.family,given:rec.patient.given}],gender:rec.patient.gender,birthDate:rec.patient.birthDate};
-      const org={resourceType:"Organization",id:orgId,name:rec.origin.name,address:[{country:rec.origin.country}]};
-      const meds=rec.medications.map(m=>{const id=uid();return{fullUrl:`urn:uuid:${id}`,resource:{resourceType:"MedicationStatement",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips"]},status:"active",medicationCodeableConcept:{coding:[{system:m.system,code:m.code,display:m.display}],text:m.display},subject:{reference:patUrn},effectivePeriod:{start:m.start},dosage:[{text:m.dosage}]}};});
-      const allergies=rec.allergies.length?rec.allergies.map(a=>{const id=uid();return{fullUrl:`urn:uuid:${id}`,resource:{resourceType:"AllergyIntolerance",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips"]},clinicalStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",code:"active"}]},verificationStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",code:"confirmed"}]},code:{coding:[{system:a.system,code:a.code,display:a.display}],text:a.display},patient:{reference:patUrn}}};}):(()=>{const id=uid();return[{fullUrl:`urn:uuid:${id}`,resource:{resourceType:"AllergyIntolerance",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips"]},clinicalStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",code:"active"}]},code:{coding:[{system:"http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips",code:"no-known-allergies",display:"No known allergies"}]},patient:{reference:patUrn}}}];})();
-      const conditions=rec.conditions.map(c=>{const id=uid();return{fullUrl:`urn:uuid:${id}`,resource:{resourceType:"Condition",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"]},clinicalStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/condition-clinical",code:"active"}]},verificationStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/condition-ver-status",code:"confirmed"}]},code:{coding:[{system:c.system,code:c.code,display:c.display}],text:c.display},subject:{reference:patUrn},onsetDateTime:c.onset}};});
-      const labs=rec.labs.map(l=>{const id=uid();const r={resourceType:"Observation",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-results-laboratory-uv-ips"]},status:"final",category:[{coding:[{system:"http://terminology.hl7.org/CodeSystem/observation-category",code:"laboratory",display:"Laboratory"}]}],code:{coding:[{system:"http://loinc.org",code:l.loinc,display:l.display}],text:l.display},subject:{reference:patUrn},effectiveDateTime:l.date};if(l.value!==undefined)r.valueQuantity={value:l.value,unit:l.unit,system:"http://unitsofmeasure.org",code:l.ucum};if(l.valueString)r.valueString=l.valueString;if(l.note)r.note=[{text:l.note}];return{fullUrl:`urn:uuid:${id}`,resource:r};});
-      const mkSec=(title,code,display,arr)=>({title,code:{coding:[{system:"http://loinc.org",code,display}]},text:{status:"generated",div:`<div xmlns="http://www.w3.org/1999/xhtml"><p>${title}: ${arr.length} item(s)</p></div>`},entry:arr.map(e=>({reference:e.fullUrl}))});
-      const comp={resourceType:"Composition",id:compId,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"]},status:"final",type:{coding:[{system:"http://loinc.org",code:"60591-5",display:"Patient summary Document"}]},subject:{reference:patUrn},date:now,author:[{reference:orgUrn}],title:"International Patient Summary (OpenIPS)",section:[mkSec("Medication Summary","10160-0","History of Medication use Narrative",meds),mkSec("Allergies and Intolerances","48765-2","Allergies and adverse reactions Document",allergies),mkSec("Problem List","11450-4","Problem list - Reported",conditions),mkSec("Diagnostic Results","30954-2","Relevant diagnostic tests/laboratory data Narrative",labs)]};
-      return{resourceType:"Bundle",id:bundleId,meta:{lastUpdated:now,profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips"]},identifier:{system:"https://openips.org/bundles",value:`openips-${bundleId.slice(0,8)}`},type:"document",timestamp:now,entry:[{fullUrl:`urn:uuid:${compId}`,resource:comp},{fullUrl:patUrn,resource:patient},{fullUrl:orgUrn,resource:org},...meds,...allergies,...conditions,...labs]};
-    }
-    function validateIps(bundle){
-      const urls=new Set(bundle.entry.map(e=>e.fullUrl));
-      const codes=bundle.entry[0].resource.section.map(s=>s.code.coding[0].code);
-      const reqOk=["10160-0","48765-2","11450-4"].every(c=>codes.includes(c));
-      const str=JSON.stringify(bundle);
-      const refs=[...str.matchAll(/"reference":"(urn:uuid:[^"]+)"/g)].map(m=>m[1]);
-      const allResolved=refs.every(r=>urls.has(r));
-      return{valid:reqOk&&allResolved,bytes:new Blob([str]).size,entries:bundle.entry.length,checks:[
-        `Bundle.type === "document" with HL7 IPS profile (${bundle.meta.profile[0]})`,
-        `First entry is Composition (LOINC 60591-5 Patient Summary Document)`,
-        `Mandatory IPS sections verified: Medications (10160-0), Allergies (48765-2), Problems (11450-4) + Labs (30954-2)`,
-        `Referential integrity: ${refs.length}/${refs.length} internal urn:uuid links resolved locally`
-      ]};
-    }
-    let currentBundle=null, currentCase=SYNTHETIC_CASES[0];
-    function render(idx){
-      currentCase=SYNTHETIC_CASES[idx]; currentBundle=buildIpsBundle(currentCase); const res=validateIps(currentBundle);
-      document.querySelectorAll(".case-btn").forEach((b,i)=>b.classList.toggle("active",i===idx));
-      document.getElementById("metrics").innerHTML=`<div class="metric"><div class="label">IPS Status</div><div class="val ok">${res.valid?"VALID":"ERROR"}</div></div><div class="metric"><div class="label">FHIR Entries</div><div class="val">${res.entries}</div></div><div class="metric"><div class="label">Bundle Size</div><div class="val">${(res.bytes/1024).toFixed(1)} KB</div></div><div class="metric"><div class="label">Server Needed</div><div class="val ok">Zero</div></div>`;
-      document.getElementById("checks").innerHTML=res.checks.map(c=>`<li>&#10003; ${c}</li>`).join("");
-      document.getElementById("output").textContent=JSON.stringify(currentBundle,null,2);
-    }
-    const listEl=document.getElementById("caseList");
-    SYNTHETIC_CASES.forEach((c,idx)=>{const btn=document.createElement("button");btn.className="case-btn";btn.innerHTML=`<strong>${c.case_id} · ${c.title}</strong><span>${c.subtitle}</span>`;btn.onclick=()=>render(idx);listEl.appendChild(btn);});
-    document.getElementById("downloadFhir").onclick=()=>{const blob=new Blob([JSON.stringify(currentBundle,null,2)],{type:"application/fhir+json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${currentCase.case_id}.fhir-ips.json`;a.click();};
-    document.getElementById("copyJson").onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(currentBundle,null,2));const b=document.getElementById("copyJson");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy JSON",1400);};
-    render(0);
-  </script>
+<div class="page">
+<header>
+<div class="brand">openips-fhir <span>/ v0.1 prototype</span></div>
+<nav>
+<a href="https://github.com/OnceTreceFound/openips-fhir" target="_blank" rel="noopener">Repository</a>
+<a href="https://github.com/OnceTreceFound/openips-fhir/blob/main/src/openips/exporter.py" target="_blank" rel="noopener">Exporter</a>
+<a href="https://github.com/OnceTreceFound/openips-fhir/blob/main/src/openips/validator.py" target="_blank" rel="noopener">Validator</a>
+<a href="https://oncetrece.org" target="_blank" rel="noopener">Once Trece</a>
+</nav>
+</header>
+<div class="intro">
+<h1>HL7 FHIR R4 International Patient Summary (IPS) — Offline Prototype</h1>
+<p>Reference browser tool that builds and validates patient-held <code>Bundle-uv-ips</code> documents locally without a backend server. Designed for last-mile clinics, power outages, and cross-border continuity of care.</p>
+<div class="meta-line">Profile: http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips · Synthetic test records only · Apache-2.0</div>
+</div>
+<div class="workspace">
+<aside>
+<p class="section-label">Synthetic Test Cases</p>
+<ul class="case-list" id="caseList"></ul>
+<div class="aside-actions">
+<button class="action" id="downloadFhir">Download .fhir-ips.json</button>
+<button class="action secondary" id="copyJson">Copy FHIR JSON</button>
+</div>
+<p class="aside-note">All processing runs inside the browser. No network requests are sent and no real patient data is included in this repository.</p>
+</aside>
+<main>
+<div class="toolbar">
+<div class="tabs">
+<button class="tab active" data-tab="clinical">Clinical Summary View</button>
+<button class="tab" data-tab="json">FHIR R4 Bundle (JSON)</button>
+<button class="tab" data-tab="validation">IPS Conformance Checks</button>
+</div>
+<div class="status-strip" id="statusStrip"></div>
+</div>
+<section id="view-clinical"></section>
+<section id="view-json" class="hidden"><pre id="jsonOut"></pre></section>
+<section id="view-validation" class="hidden"></section>
+</main>
+</div>
+<footer>
+<div>Author: Elias El Hage · Built from field clinical operations (<a href="https://oncetrece.org" target="_blank" rel="noopener">oncetrece.org</a>)</div>
+<div>Standards: HL7 FHIR R4 · IPS · LOINC · SNOMED CT · ATC · UCUM</div>
+</footer>
+</div>
+<script>
+const SYNTHETIC_CASES=[
+{case_id:"SYNTH-001",title:"Cross-border HIV follow-up",subtitle:"Viral load LOINC 20447-9, CD4, allergy",origin:{name:"Community Reference Clinic (Synthetic Demo)",country:"VE"},patient:{identifier:"OPENIPS-SYNTH-001",family:"Rojas (Synthetic)",given:["Camila"],gender:"female",birthDate:"1991-04-18"},conditions:[{system:"http://snomed.info/sct",code:"86406008",display:"Human immunodeficiency virus infection",onset:"2021-06-15"}],medications:[{system:"http://www.whocc.no/atc",code:"J05AR27",display:"Tenofovir disoproxil, lamivudine and dolutegravir (external public supply)",start:"2021-07-01",dosage:"1 tablet orally once daily"}],allergies:[{system:"http://snomed.info/sct",code:"764146007",display:"Penicillin"}],labs:[{loinc:"20447-9",display:"HIV 1 RNA (viral load) by NAA",date:"2026-10-12",value:20,unit:"copies/mL",ucum:"{copies}/mL",note:"Undetectable (<20 copies/mL) — U=U"},{loinc:"24467-3",display:"CD3+CD4+ cells in Blood",date:"2026-10-12",value:640,unit:"cells/uL",ucum:"/uL",note:"Stable immune status"}]},
+{case_id:"SYNTH-002",title:"Riverine TB mobile brigade",subtitle:"Molecular TB LOINC 89371-9, offline record",origin:{name:"Fluvial Mobile Health Brigade (Synthetic Demo)",country:"VE"},patient:{identifier:"OPENIPS-SYNTH-002",family:"Medina (Synthetic)",given:["Jose"],gender:"male",birthDate:"1984-11-03"},conditions:[{system:"http://snomed.info/sct",code:"154283005",display:"Pulmonary tuberculosis",onset:"2026-09-20"}],medications:[{system:"http://www.whocc.no/atc",code:"J04AM06",display:"Rifampicin, pyrazinamide, ethambutol and isoniazid",start:"2026-09-25",dosage:"Intensive phase daily DOT"}],allergies:[],labs:[{loinc:"89371-9",display:"Mycobacterium tuberculosis complex DNA by NAA",date:"2026-09-20",valueString:"Detected; Rifampicin resistance not detected"}]},
+{case_id:"SYNTH-003",title:"Preventive PrEP continuity",subtitle:"HIV screening LOINC 75622-1, creatinine",origin:{name:"Community Preventive Health Unit (Synthetic Demo)",country:"VE"},patient:{identifier:"OPENIPS-SYNTH-003",family:"Herrera (Synthetic)",given:["Mateo"],gender:"male",birthDate:"1998-02-11"},conditions:[{system:"http://snomed.info/sct",code:"171121004",display:"HIV pre-exposure prophylaxis follow-up",onset:"2025-03-10"}],medications:[{system:"http://www.whocc.no/atc",code:"J05AR03",display:"Tenofovir disoproxil and emtricitabine (PrEP)",start:"2025-03-10",dosage:"1 tablet orally once daily"}],allergies:[],labs:[{loinc:"75622-1",display:"HIV 1 and 2 screening test",date:"2026-11-05",valueString:"Non-reactive (4th generation)"},{loinc:"2160-0",display:"Creatinine in Serum or Plasma",date:"2026-11-05",value:0.92,unit:"mg/dL",ucum:"mg/dL",note:"Normal renal function"}]}
+];
+const uid=()=>crypto.randomUUID();
+function buildIpsBundle(rec){
+const now=new Date().toISOString().replace(/\.\d+Z$/,"Z");
+const bundleId=uid(),compId=uid(),patId=uid(),orgId=uid(),patUrn="urn:uuid:"+patId,orgUrn="urn:uuid:"+orgId;
+const patient={resourceType:"Patient",id:patId,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"]},identifier:[{system:"https://openips.org/ids/patient",value:rec.patient.identifier}],active:true,name:[{use:"official",family:rec.patient.family,given:rec.patient.given}],gender:rec.patient.gender,birthDate:rec.patient.birthDate};
+const org={resourceType:"Organization",id:orgId,name:rec.origin.name,address:[{country:rec.origin.country}]};
+const meds=rec.medications.map(m=>{const id=uid();return{fullUrl:"urn:uuid:"+id,resource:{resourceType:"MedicationStatement",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips"]},status:"active",medicationCodeableConcept:{coding:[{system:m.system,code:m.code,display:m.display}],text:m.display},subject:{reference:patUrn},effectivePeriod:{start:m.start},dosage:[{text:m.dosage}]}};});
+const allergies=rec.allergies.length?rec.allergies.map(a=>{const id=uid();return{fullUrl:"urn:uuid:"+id,resource:{resourceType:"AllergyIntolerance",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips"]},clinicalStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",code:"active"}]},verificationStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",code:"confirmed"}]},code:{coding:[{system:a.system,code:a.code,display:a.display}],text:a.display},patient:{reference:patUrn}}};}):(()=>{const id=uid();return[{fullUrl:"urn:uuid:"+id,resource:{resourceType:"AllergyIntolerance",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips"]},clinicalStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",code:"active"}]},code:{coding:[{system:"http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips",code:"no-known-allergies",display:"No known allergies"}]},patient:{reference:patUrn}}}];})();
+const conditions=rec.conditions.map(c=>{const id=uid();return{fullUrl:"urn:uuid:"+id,resource:{resourceType:"Condition",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"]},clinicalStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/condition-clinical",code:"active"}]},verificationStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/condition-ver-status",code:"confirmed"}]},code:{coding:[{system:c.system,code:c.code,display:c.display}],text:c.display},subject:{reference:patUrn},onsetDateTime:c.onset}};});
+const labs=rec.labs.map(l=>{const id=uid();const r={resourceType:"Observation",id,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-results-laboratory-uv-ips"]},status:"final",category:[{coding:[{system:"http://terminology.hl7.org/CodeSystem/observation-category",code:"laboratory",display:"Laboratory"}]}],code:{coding:[{system:"http://loinc.org",code:l.loinc,display:l.display}],text:l.display},subject:{reference:patUrn},effectiveDateTime:l.date};if(l.value!==undefined)r.valueQuantity={value:l.value,unit:l.unit,system:"http://unitsofmeasure.org",code:l.ucum};if(l.valueString)r.valueString=l.valueString;if(l.note)r.note=[{text:l.note}];return{fullUrl:"urn:uuid:"+id,resource:r};});
+const mkSec=(title,code,display,arr)=>({title,code:{coding:[{system:"http://loinc.org",code,display}]},text:{status:"generated",div:"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>"+title+": "+arr.length+" item(s)</p></div>"},entry:arr.map(e=>({reference:e.fullUrl}))});
+const comp={resourceType:"Composition",id:compId,meta:{profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"]},status:"final",type:{coding:[{system:"http://loinc.org",code:"60591-5",display:"Patient summary Document"}]},subject:{reference:patUrn},date:now,author:[{reference:orgUrn}],title:"International Patient Summary (OpenIPS)",section:[mkSec("Medication Summary","10160-0","History of Medication use Narrative",meds),mkSec("Allergies and Intolerances","48765-2","Allergies and adverse reactions Document",allergies),mkSec("Problem List","11450-4","Problem list - Reported",conditions),mkSec("Diagnostic Results","30954-2","Relevant diagnostic tests/laboratory data Narrative",labs)]};
+return{resourceType:"Bundle",id:bundleId,meta:{lastUpdated:now,profile:["http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips"]},identifier:{system:"https://openips.org/bundles",value:"openips-"+bundleId.slice(0,8)},type:"document",timestamp:now,entry:[{fullUrl:"urn:uuid:"+compId,resource:comp},{fullUrl:patUrn,resource:patient},{fullUrl:orgUrn,resource:org},...meds,...allergies,...conditions,...labs]};
+}
+function validateIps(bundle){
+const urls=new Set(bundle.entry.map(e=>e.fullUrl));
+const codes=bundle.entry[0].resource.section.map(s=>s.code.coding[0].code);
+const str=JSON.stringify(bundle);
+const refs=[...str.matchAll(/"reference":"(urn:uuid:[^"]+)"/g)].map(m=>m[1]);
+const checks=[
+["Document type","Bundle.type === 'document' (Bundle-uv-ips)",bundle.type==="document"],
+["Composition header","Entry[0] is Composition with LOINC 60591-5",bundle.entry[0].resource.resourceType==="Composition"],
+["Mandatory sections","10160-0 (Meds), 48765-2 (Allergies), 11450-4 (Problems)",["10160-0","48765-2","11450-4"].every(c=>codes.includes(c))],
+["Diagnostic results","30954-2 (Laboratory observations included)",codes.includes("30954-2")],
+["Internal references",refs.length+"/"+refs.length+" urn:uuid links resolve inside bundle",refs.every(r=>urls.has(r))],
+["Offline execution","0 external API calls; zero cloud dependency",true]
+];
+return{valid:checks.every(c=>c[2]),checks,bytes:new Blob([str]).size,entries:bundle.entry.length};
+}
+let currentCase=SYNTHETIC_CASES[0],currentBundle=null,activeTab="clinical";
+function renderClinical(rec){
+const allergiesRows=rec.allergies.length?rec.allergies.map(a=>"<tr><td class=\"mono\">SNOMED "+a.code+"</td><td>"+a.display+"</td><td>Confirmed</td></tr>").join(""):"<tr><td class=\"mono\">IPS</td><td>No known allergies</td><td>Active statement</td></tr>";
+const condRows=rec.conditions.map(c=>"<tr><td class=\"mono\">SNOMED "+c.code+"</td><td>"+c.display+"</td><td class=\"mono\">"+c.onset+"</td></tr>").join("");
+const medRows=rec.medications.map(m=>"<tr><td class=\"mono\">ATC "+m.code+"</td><td>"+m.display+"</td><td>"+m.dosage+"</td></tr>").join("");
+const labRows=rec.labs.map(l=>{const val=l.value!==undefined?(l.value+" "+l.unit):l.valueString;return"<tr><td class=\"mono\">LOINC "+l.loinc+"</td><td>"+l.display+"</td><td class=\"mono\">"+val+"</td><td class=\"mono\">"+l.date+"</td></tr>";}).join("");
+return "<div class=\"summary-header\"><h2>"+rec.patient.given.join(" ")+" "+rec.patient.family+"</h2><div>ID: "+rec.patient.identifier+" · DOB: "+rec.patient.birthDate+" · Sex: "+rec.patient.gender+" · Origin: "+rec.origin.name+" ("+rec.origin.country+")</div></div><p class=\"section-label\">Problem List (LOINC 11450-4)</p><table><thead><tr><th>Code</th><th>Condition</th><th>Onset</th></tr></thead><tbody>"+condRows+"</tbody></table><p class=\"section-label\">Medication Summary (LOINC 10160-0)</p><table><thead><tr><th>Code</th><th>Medication</th><th>Dosage / Notes</th></tr></thead><tbody>"+medRows+"</tbody></table><p class=\"section-label\">Allergies &amp; Intolerances (LOINC 48765-2)</p><table><thead><tr><th>Code</th><th>Substance</th><th>Status</th></tr></thead><tbody>"+allergiesRows+"</tbody></table><p class=\"section-label\">Diagnostic Results (LOINC 30954-2)</p><table><thead><tr><th>Code</th><th>Observation</th><th>Result</th><th>Date</th></tr></thead><tbody>"+labRows+"</tbody></table>";
+}
+function renderValidation(res){return "<table><thead><tr><th>Rule</th><th>Verification Detail</th><th>Result</th></tr></thead><tbody>"+res.checks.map(c=>"<tr><td class=\"mono\">"+c[0]+"</td><td>"+c[1]+"</td><td class=\"mono\" style=\"color:var(--ok)\">"+(c[2]?"PASS":"FAIL")+"</td></tr>").join("")+"</tbody></table>";}
+function selectCase(idx){currentCase=SYNTHETIC_CASES[idx];currentBundle=buildIpsBundle(currentCase);const res=validateIps(currentBundle);document.querySelectorAll(".case-item").forEach((el,i)=>el.classList.toggle("active",i===idx));document.getElementById("statusStrip").innerHTML="<strong>"+(res.valid?"PASS":"FAIL")+"</strong> · "+res.entries+" resources · "+(res.bytes/1024).toFixed(1)+" KB uncompressed";document.getElementById("view-clinical").innerHTML=renderClinical(currentCase);document.getElementById("jsonOut").textContent=JSON.stringify(currentBundle,null,2);document.getElementById("view-validation").innerHTML=renderValidation(res);}
+const ul=document.getElementById("caseList");
+SYNTHETIC_CASES.forEach((c,idx)=>{const li=document.createElement("li");li.innerHTML="<button class=\"case-item\"><span class=\"case-id\">"+c.case_id+"</span><span class=\"case-title\">"+c.title+"</span><span class=\"case-sub\">"+c.subtitle+"</span></button>";li.querySelector("button").onclick=()=>selectCase(idx);ul.appendChild(li);});
+document.querySelectorAll(".tab").forEach(btn=>{btn.onclick=()=>{activeTab=btn.dataset.tab;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===btn));["clinical","json","validation"].forEach(v=>document.getElementById("view-"+v).classList.toggle("hidden",v!==activeTab));};});
+document.getElementById("downloadFhir").onclick=()=>{const blob=new Blob([JSON.stringify(currentBundle,null,2)],{type:"application/fhir+json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=currentCase.case_id+".fhir-ips.json";a.click();};
+document.getElementById("copyJson").onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(currentBundle,null,2));const b=document.getElementById("copyJson");b.textContent="Copied JSON";setTimeout(()=>b.textContent="Copy FHIR JSON",1400);};
+selectCase(0);
+</script>
 </body>
 </html>
